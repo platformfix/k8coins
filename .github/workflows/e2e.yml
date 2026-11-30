@@ -12,7 +12,7 @@ jobs:
   mining-loop:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Start the stack
         run: docker compose up -d --build
@@ -20,7 +20,7 @@ jobs:
       - name: Assert redis rejects unauthenticated access
         run: |
           output=""
-          for i in $(seq 1 30); do
+          for _ in $(seq 1 30); do
             output=$(docker compose exec -T redis redis-cli PING 2>&1 || true)
             if [ -n "$output" ]; then
               break
@@ -35,7 +35,7 @@ jobs:
 
       - name: Wait for webui readiness
         run: |
-          for i in $(seq 1 30); do
+          for _ in $(seq 1 30); do
             if curl -sf http://localhost:8000/healthz >/dev/null; then
               echo "webui is up"
               exit 0
