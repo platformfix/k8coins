@@ -2,6 +2,27 @@ apiVersion: v1
 entries:
   k8coins:
   - apiVersion: v2
+    appVersion: v0.7.8
+    created: "2026-12-09T00:04:43.85744787Z"
+    description: A polyglot microservices demo app for Platform Fix's Kubernetes workshops
+      - five services, four languages, one mining loop.
+    digest: 849f81fcda5f993db77e587c5e0c3edfb43dc16441f7f0b43537f37b8ccd74a1
+    home: https://github.com/platformfix/k8coins
+    keywords:
+    - kubernetes
+    - training
+    - microservices
+    maintainers:
+    - name: Platform Fix
+      url: https://platformfix.com
+    name: k8coins
+    sources:
+    - https://github.com/platformfix/k8coins
+    type: application
+    urls:
+    - https://github.com/platformfix/k8coins/releases/download/k8coins-0.7.8/k8coins-0.7.8.tgz
+    version: 0.7.8
+  - apiVersion: v2
     appVersion: v0.7.7
     created: "2026-12-03T22:53:36.555664756Z"
     description: A polyglot microservices demo app for Platform Fix's Kubernetes workshops
@@ -610,4 +631,4 @@ entries:
     urls:
     - https://github.com/platformfix/k8coins/releases/download/k8coins-0.4.1/k8coins-0.4.1.tgz
     version: 0.4.1
-generated: "2026-12-03T22:53:36.555825777Z"
+generated: "2026-12-09T00:04:43.857666564Z"
