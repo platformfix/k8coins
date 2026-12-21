@@ -24,3 +24,37 @@ jobs:
           context: ./${{ matrix.service }}
           push: false
           tags: k8coins-${{ matrix.service }}:pr-check
+
+  # Renders the chart with redis in each of its two forms, then checks every
+  # pod. kube-linter alone doesn't cover the whole restricted Pod Security
+  # Standard (it has no seccomp check, for one), so a real API server judges
+  # that part.
+  chart:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        redis-kind: [Deployment, StatefulSet]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Render the chart
+        run: helm template k8coins chart/k8coins --set redis.kind=${{ matrix.redis-kind }} > rendered.yaml
+
+      - name: Run kube-linter
+        uses: stackrox/kube-linter-action@87802a2f4e01abebb3ee3c67a3002fea71f6eae5 # v1.0.7
+        with:
+          directory: rendered.yaml
+          version: v0.8.3
+
+      # A Deployment or StatefulSet that breaks the standard only gets a
+      # warning, even in a dry run, so warnings have to count as errors.
+      - name: Check every pod against the restricted Pod Security Standard
+        if: ${{ !cancelled() }}
+        run: |
+          kind create cluster --wait 60s
+          kubectl create namespace restricted
+          kubectl label namespace restricted pod-security.kubernetes.io/warn=restricted
+          kubectl apply --namespace restricted --dry-run=server --warnings-as-errors -f rendered.yaml
