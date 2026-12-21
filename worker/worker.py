@@ -25,7 +25,7 @@ else:
 SLEEP_SECONDS = float(os.environ.get("SLEEP_SECONDS", "0.1"))
 
 # How long to wait on rng or hasher before giving up on a request. Without a
-# limit, a request to a pod that has just been replaced can wait forever.
+# limit, a request to a pod that has just been replaced can hang for minutes.
 # Both services sleep for SLEEP_SECONDS per request, so allow for that first.
 REQUEST_TIMEOUT_SECONDS = SLEEP_SECONDS + 5
 
