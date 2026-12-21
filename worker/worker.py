@@ -24,6 +24,11 @@ else:
 # Configurable so a delivery can tune the pacing without rebuilding the image.
 SLEEP_SECONDS = float(os.environ.get("SLEEP_SECONDS", "0.1"))
 
+# How long to wait on rng or hasher before giving up on a request. Without a
+# limit, a request to a pod that has just been replaced can wait forever.
+# Both services sleep for SLEEP_SECONDS per request, so allow for that first.
+REQUEST_TIMEOUT_SECONDS = SLEEP_SECONDS + 5
+
 redis = Redis("redis", password=os.environ.get("REDIS_PASSWORD"))
 
 hashes_total = Counter("k8coins_hashes_total", "Total hash attempts made")
@@ -37,14 +42,15 @@ HEALTHY_WITHIN_SECONDS = 30
 
 
 def get_random_bytes():
-    r = requests.get("http://rng/32")
+    r = requests.get("http://rng/32", timeout=REQUEST_TIMEOUT_SECONDS)
     return r.content
 
 
 def hash_bytes(data):
     r = requests.post("http://hasher/",
                       data=data,
-                      headers={"Content-Type": "application/octet-stream"})
+                      headers={"Content-Type": "application/octet-stream"},
+                      timeout=REQUEST_TIMEOUT_SECONDS)
     hex_hash = r.text
     return hex_hash
 
