@@ -11,7 +11,7 @@ k8coins is a small polyglot microservices app (five services, four languages) us
 - `rng/`, `hasher/`, `worker/`, `webui/` - the four built services, one directory each, each with its own `Dockerfile`.
 - `compose.yml` - local dev stack (all five services, including the off-the-shelf `redis`).
 - `chart/k8coins/` - the Helm chart, published two ways on every release; see [docs/helm-chart.md](docs/helm-chart.md).
-- `.github/workflows/` - PR checks (hadolint + build, one per service), release (auto-versioning + GHCR push + chart publish), commit-lint, pr-lint, e2e, scorecard.
+- `.github/workflows/` - PR checks (hadolint + build, one per service; kube-linter + the restricted Pod Security Standard on the rendered chart), release (auto-versioning + GHCR push + chart publish), commit-lint, pr-lint, e2e, scorecard.
 - `.pre-commit-config.yaml` - local hooks, installed per [CONTRIBUTING.md](CONTRIBUTING.md).
 - `docs/` - architecture, Helm chart, releases, and supply-chain detail, kept out of the README to keep it scannable.
 

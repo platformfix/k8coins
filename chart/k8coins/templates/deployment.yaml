@@ -19,6 +19,15 @@ spec:
       labels:
         {{- include "k8coins.selectorLabels" $ctx | nindent 8 }}
     spec:
+      # None of these services talk to the Kubernetes API, so they get no token.
+      automountServiceAccountToken: false
+      # Run as the unprivileged user each image's Dockerfile sets (uid 1000).
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
       containers:
         - name: {{ $name }}
           image: "{{ $.Values.image.registry }}/k8coins-{{ $name }}:{{ include "k8coins.tag" $ }}"
@@ -34,6 +43,14 @@ spec:
                 secretKeyRef:
                   name: k8coins-redis-auth
                   key: password
+          {{- else if eq $name "hasher" }}
+          # hasher's web server (Puma) buffers large or chunked request bodies
+          # in a temporary file, and the root filesystem is read-only. An
+          # emptyDir on /tmp doesn't work here: Ruby refuses a temp directory
+          # that is world-writable without the sticky bit. /dev/shm has it.
+          env:
+            - name: TMPDIR
+              value: /dev/shm
           {{- end }}
           ports:
             - name: http
@@ -47,6 +64,12 @@ spec:
             httpGet:
               path: /healthz
               port: http
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop:
+                - ALL
           resources:
             {{- toYaml $svc.resources | nindent 12 }}
 ---
