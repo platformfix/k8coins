@@ -20,8 +20,9 @@ gh attestation verify k8coins-<version>.tgz --repo platformfix/k8coins
 
 ## Software bill of materials
 
-An SPDX SBOM is generated and attested the same way for each image, pinned
-to the exact digest pushed rather than a floating tag:
+An SPDX SBOM is generated and attested the same way for each image, one for
+`linux/amd64` and one for `linux/arm64`, both pinned to the exact digest
+pushed rather than a floating tag:
 
 ```bash
 gh attestation verify oci://ghcr.io/platformfix/k8coins-rng:latest \
