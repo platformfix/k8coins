@@ -25,6 +25,9 @@ ghcr.io/platformfix/k8coins-worker:<version>
 ghcr.io/platformfix/k8coins-webui:<version>
 ```
 
+Each tag covers `linux/amd64` and `linux/arm64`, so the same tag runs on an
+Intel or AMD machine and on Apple Silicon.
+
 `redis` isn't built by this repo; pull the upstream `redis:7-alpine` image
 directly. The four published images are public - anyone can `docker pull`
 them without credentials.

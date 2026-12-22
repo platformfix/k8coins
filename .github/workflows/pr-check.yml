@@ -18,10 +18,24 @@ jobs:
         with:
           dockerfile: ${{ matrix.service }}/Dockerfile
 
+      # The runner is amd64, so QEMU runs the arm64 half of the build. Buildx's
+      # own builder does multi-platform builds whatever image store the
+      # runner's Docker uses.
+      - name: Set up QEMU
+        uses: docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1 # v4.4.0
+        with:
+          platforms: arm64
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+
+      # Same platforms as release.yml, so an image that only builds on one of
+      # them fails here rather than in the release.
       - name: Build image (no push)
         uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
           context: ./${{ matrix.service }}
+          platforms: linux/amd64,linux/arm64
           push: false
           tags: k8coins-${{ matrix.service }}:pr-check
 
