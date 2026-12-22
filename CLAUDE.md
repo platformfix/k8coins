@@ -96,9 +96,9 @@ theoretical "good practice" bullets that never actually bit anyone here.
   Verify the live setting with
   `gh api repos/platformfix/k8coins/rulesets/21280688 --jq '.rules[] | select(.type=="pull_request").parameters | {required_approving_review_count, require_code_owner_review}'`
   rather than assuming. The `pull_request`-required rule and the required
-  status checks (`commit-lint`, `pr-lint`) stay on regardless - revisit the
-  review requirement if this repo ever gets a second real contributor, not
-  before.
+  status checks (`commit-lint`, `pr-lint`, `chart (Deployment)`,
+  `chart (StatefulSet)`) stay on regardless - revisit the review requirement
+  if this repo ever gets a second real contributor, not before.
 - **GHCR package visibility is independent of repo visibility, and
   changing it needs a `write:packages` OAuth scope the standard `gh` CLI
   token doesn't carry.** Flipping the repo public does nothing to the four
