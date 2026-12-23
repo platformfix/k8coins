@@ -69,6 +69,11 @@ read-only root filesystem, so `/data` is the only place it can write. It also
 has readiness and liveness probes, no service-account token, and a pinned
 redis version.
 
+The other four services follow the same standard: they run as uid 1000 with a
+read-only root filesystem, so the whole chart installs into a namespace that
+enforces `restricted`. `hasher` keeps its temporary files in `/dev/shm`,
+because its web server buffers large request bodies on disk.
+
 To see the difference, delete the redis pod and watch the `coins` count in
 `webui`'s `/json`. Without persistence it drops back to zero; with
 persistence it carries on.
